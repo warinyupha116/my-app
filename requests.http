@@ -1,0 +1,76 @@
+GET https://jsonplaceholder.typicode.com/users/3
+
+###
+
+POST https://jsonplaceholder.typicode.com/posts
+Content-Type: application/json
+
+{
+  "title": "test",
+  "body": "hello",
+  "userId": 1
+}
+
+###
+GET http://localhost:3000/converter
+
+### 1. weight=1, zone=bangkok -> total 50
+GET http://localhost:3000/shipping?weight=1&zone=bangkok
+
+### 2. weight=2.5, zone=north -> total 96
+GET http://localhost:3000/shipping?weight=2.5&zone=north
+
+### 3. weight=0.5, zone=south -> total 75
+GET http://localhost:3000/shipping?weight=0.5&zone=south
+
+### 4. weight=-1, zone=north -> 400
+GET http://localhost:3000/shipping?weight=-1&zone=north
+
+### 5. ไม่มี weight -> 400
+GET http://localhost:3000/shipping?zone=north
+
+### 6. zone=mars -> 400
+GET http://localhost:3000/shipping?weight=2&zone=mars
+
+
+@baseUrl = http://localhost:3000
+
+### 1. ผ่อนผัน 3 วันแรก (days = 2, general) -> คาดหวัง 200 และ total = 0
+GET {{baseUrl}}/fine?days=2&type=general
+
+### 2. เกินกำหนด 8 วัน คิด 5 วัน x 5 บาท -> คาดหวัง 200 และ total = 25
+GET {{baseUrl}}/fine?days=8&type=general
+
+### 3. เกินกำหนด 10 วัน คิด 7 วัน x 20 บาท -> คาดหวัง 200 และ total = 140
+GET {{baseUrl}}/fine?days=10&type=reserve
+
+### 4. ชนเพดานสูงสุด 500 บาท (57 วัน x 50 บาท = 2850 -> 500) -> คาดหวัง 200 และ total = 500
+GET {{baseUrl}}/fine?days=60&type=reference
+
+### 5. จำนวนวันติดลบ -> คาดหวังสถานะกลุ่ม 400
+GET {{baseUrl}}/fine?days=-3&type=general
+
+### 6. ประเภทหนังสือไม่อยู่ในรายการที่กำหนด -> คาดหวังสถานะกลุ่ม 400
+GET {{baseUrl}}/fine?days=5&type=magazine
+
+
+
+@baseUrl = http://localhost:3000
+
+### 1. ใช้ไฟ 100 หน่วย (อยู่ในช่วง 150 หน่วยแรก) ประเภท residential -> คาดหวัง 200 และ total = 340
+GET {{baseUrl}}/electricity?units=100&type=residential
+
+### 2. ใช้ไฟ 200 หน่วย (เกิน 150 หน่วย) ประเภท residential -> คาดหวัง 200 และ total = 690
+GET {{baseUrl}}/electricity?units=200&type=residential
+
+### 3. ใช้ไฟ 500 หน่วย ประเภท business -> คาดหวัง 200 และ total = 1940
+GET {{baseUrl}}/electricity?units=500&type=business
+
+### 4. ใช้ไฟ 0 หน่วย ประเภท residential -> คาดหวัง 200 และ total = 40
+GET {{baseUrl}}/electricity?units=0&type=residential
+
+### 5. units ไม่ใช่จำนวนเต็ม -> คาดหวังสถานะกลุ่ม 400
+GET {{baseUrl}}/electricity?units=abc&type=residential
+
+### 6. ประเภทผู้ใช้ไฟฟ้าไม่อยู่ในรายการที่กำหนด -> คาดหวังสถานะกลุ่ม 400
+GET {{baseUrl}}/electricity?units=100&type=factory
